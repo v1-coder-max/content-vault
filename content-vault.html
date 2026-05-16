@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Vault</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0d0d12;--bg1:#13131c;--bg2:#1a1a26;--bg3:#20202e;
+  --border:#2c2c42;--border2:#38385a;
+  --accent:#7c6af7;--accent2:#6a58e8;--accentbg:rgba(124,106,247,.13);
+  --txt1:#eaeaf4;--txt2:#9898b8;--txt3:#5a5a7a;
+  --red:#e05555;--green:#4ecb71;--yellow:#e0a040;--blue:#4e90e0;
+  --r:10px;--rs:6px;--sh:0 6px 30px rgba(0,0,0,.45);
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg0);color:var(--txt1);overflow:hidden}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Form base ── */
+input,textarea,select{width:100%;background:var(--bg1);border:1px solid var(--border);border-radius:var(--rs);color:var(--txt1);font-size:14px;padding:9px 13px;outline:none;transition:border-color .18s;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.55}
+select option{background:var(--bg2)}
+label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{opacity:.85}
+.btn-ghost{background:transparent;color:var(--txt2);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--txt2);color:var(--txt1)}
+.btn-full{width:100%}
+.btn-icon{display:inline-flex;align-items:center;justify-content:center;padding:6px;border:none;border-radius:var(--rs);background:transparent;color:var(--txt2);cursor:pointer;transition:all .18s;font-size:14px;line-height:1}
+.btn-icon:hover{background:var(--accentbg);color:var(--accent)}
+
+/* ── Fg ── */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fg:last-child{margin-bottom:0}
+
+/* ── Error ── */
+.err{color:var(--red);font-size:12px;display:none;margin-top:4px}
+
+/* ══════════════════════════════════════
+   AUTH SCREEN
+══════════════════════════════════════ */
+#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg0);z-index:1000;padding:20px}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:36px;width:100%;max-width:380px;box-shadow:var(--sh)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo .ico{font-size:44px;margin-bottom:10px}
+.auth-logo h1{font-size:22px;font-weight:700}
+.auth-logo p{font-size:13px;color:var(--txt2);margin-top:4px}
+
+/* ══════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════ */
+#app{display:none;height:100vh;flex-direction:column}
+#app.on{display:flex}
+
+/* ── Topbar ── */
+.topbar{background:var(--bg1);border-bottom:1px solid var(--border);padding:11px 18px;display:flex;align-items:center;gap:14px;flex-shrink:0;z-index:50}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;white-space:nowrap;color:var(--txt1)}
+.logo span{font-size:20px}
+.searchbox{flex:1;position:relative;max-width:480px}
+.searchbox input{padding-left:34px;border-radius:20px;background:var(--bg0)}
+.searchbox .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:13px;pointer-events:none}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+/* ── Filterbar ── */
+.filterbar{background:var(--bg1);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.cat-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.cat-tab{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--txt2);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;font-family:inherit}
+.cat-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat-tab:hover:not(.on){border-color:var(--txt2);color:var(--txt1)}
+.sortrow{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sortrow label{margin:0;white-space:nowrap}
+.sortrow select{width:auto;padding:5px 10px;font-size:12px}
+
+/* ── Tag filter strip ── */
+#tagbar{background:var(--bg0);border-bottom:1px solid var(--border);padding:7px 18px;display:none;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.tagchip{padding:3px 10px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--txt2);font-size:11px;font-weight:600;cursor:pointer;transition:all .18s;font-family:inherit}
+.tagchip.on{background:var(--accentbg);border-color:var(--accent);color:var(--accent)}
+
+/* ── Main ── */
+.main{flex:1;overflow-y:auto;padding:18px}
+.main-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.item-count{font-size:12px;color:var(--txt3)}
+
+/* ── Card Grid ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
+
+/* ── Card ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,0,0,.35)}
+.card[data-cat=image]{border-top:2px solid var(--blue)}
+.card[data-cat=video]{border-top:2px solid #e05070}
+.card[data-cat=script]{border-top:2px solid var(--green)}
+.card[data-cat=text]{border-top:2px solid var(--yellow)}
+
+.card-thumb{position:relative;height:172px;background:var(--bg1);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-thumb img,.card-thumb video{width:100%;height:100%;object-fit:cover}
+.card-thumb .bigico{font-size:46px;opacity:.25}
+.card-thumb .textprev{padding:14px;font-size:12px;color:var(--txt2);line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;width:100%;align-self:flex-start}
+.badge{position:absolute;top:7px;left:7px;padding:2px 7px;border-radius:9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-image{background:rgba(78,144,224,.9);color:#fff}
+.badge-video{background:rgba(224,80,112,.9);color:#fff}
+.badge-script{background:rgba(78,203,113,.9);color:#fff}
+.badge-text{background:rgba(224,160,64,.9);color:#fff}
+
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
+.card-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-desc{font-size:12px;color:var(--txt2);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:1}
+.card-tags{display:flex;flex-wrap:wrap;gap:3px}
+.ctag{padding:2px 7px;background:var(--accentbg);border-radius:9px;font-size:11px;color:var(--accent);cursor:pointer;font-weight:600}
+.ctag:hover{opacity:.8}
+.card-meta{font-size:11px;color:var(--txt3)}
+.card-actions{display:flex;gap:4px;align-items:center;padding-top:2px}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:70px 20px;color:var(--txt3)}
+.empty .eico{font-size:60px;opacity:.35;margin-bottom:14px}
+.empty h3{font-size:17px;color:var(--txt2);margin-bottom:6px}
+.empty p{font-size:13px;margin-bottom:20px}
+
+/* ══════════════════════════════════════
+   MODALS
+══════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:500;padding:20px;backdrop-filter:blur(3px)}
+.overlay.on{display:flex}
+.modal{background:var(--bg1);border:1px solid var(--border);border-radius:var(--r);width:100%;max-width:580px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.modal-sm{max-width:400px}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1);z-index:2}
+.mhd h2{font-size:16px;font-weight:700}
+.mbody{padding:22px}
+.mfoot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* ── File drop zone ── */
+.dropzone{border:2px dashed var(--border);border-radius:var(--rs);padding:20px;text-align:center;cursor:pointer;transition:all .2s}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:var(--accentbg)}
+.dropzone input{display:none}
+.dropzone .dico{font-size:28px;margin-bottom:6px}
+.dropzone p{font-size:12px;color:var(--txt2)}
+.or-sep{text-align:center;color:var(--txt3);font-size:12px;margin:10px 0;position:relative}
+.or-sep::before,.or-sep::after{content:'';position:absolute;top:50%;width:44%;height:1px;background:var(--border)}
+.or-sep::before{left:0}.or-sep::after{right:0}
+.mediaprev{margin-top:10px;border-radius:var(--rs);overflow:hidden;max-height:190px;display:none;align-items:center;justify-content:center;background:var(--bg0)}
+.mediaprev img,.mediaprev video{max-width:100%;max-height:190px;object-fit:contain}
+
+/* ── Tags input ── */
+.tagsinput{display:flex;flex-wrap:wrap;gap:5px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--rs);padding:7px 9px;cursor:text;min-height:40px;align-items:center;transition:border-color .18s}
+.tagsinput.focused{border-color:var(--accent)}
+.tagsinput #tagfield{border:none;background:transparent;outline:none;color:var(--txt1);font-size:13px;min-width:80px;flex:1;padding:2px 3px}
+.tpill{display:inline-flex;align-items:center;gap:3px;background:var(--accentbg);border:1px solid var(--accent);border-radius:10px;padding:2px 8px;font-size:11px;color:var(--accent);font-weight:600}
+.tpill button{background:none;border:none;cursor:pointer;color:var(--accent);font-size:15px;line-height:1;padding:0;display:flex}
+
+/* ══════════════════════════════════════
+   LIGHTBOX
+══════════════════════════════════════ */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:900;padding:20px}
+#lb.on{display:flex}
+#lbcontent{max-width:92vw;max-height:90vh;display:flex;align-items:center;justify-content:center}
+#lbcontent img{max-width:90vw;max-height:88vh;object-fit:contain;border-radius:var(--rs)}
+.lbclose{position:fixed;top:18px;right:18px;background:rgba(255,255,255,.1);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.lbclose:hover{background:rgba(255,255,255,.22)}
+
+/* ══════════════════════════════════════
+   LOCK OVERLAY
+══════════════════════════════════════ */
+#lockscreen{position:fixed;inset:0;background:var(--bg0);display:none;align-items:center;justify-content:center;z-index:800;padding:20px}
+#lockscreen.on{display:flex}
+
+/* ══════════════════════════════════════
+   TOASTS
+══════════════════════════════════════ */
+#toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:999}
+.toast{padding:11px 16px;border-radius:var(--rs);font-size:13px;font-weight:600;box-shadow:0 4px 22px rgba(0,0,0,.45);display:flex;align-items:center;gap:7px;max-width:300px;animation:tin .28s ease}
+.toast-success{background:var(--green);color:#fff}
+.toast-error{background:var(--red);color:#fff}
+.toast-info{background:var(--blue);color:#fff}
+.toast-warn{background:var(--yellow);color:#fff}
+@keyframes tin{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:translateX(0)}}
+@keyframes tout{from{opacity:1}to{opacity:0}}
+
+/* ── Dropdown ── */
+.ddwrap{position:relative}
+.ddmenu{position:absolute;right:0;top:calc(100% + 5px);background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);box-shadow:var(--sh);min-width:190px;z-index:200;display:none}
+.ddmenu.on{display:block}
+.ddi{padding:10px 14px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:9px;color:var(--txt1);transition:background .15s}
+.ddi:hover{background:var(--bg1)}
+.ddi.danger{color:var(--red)}
+.sep{height:1px;background:var(--border);margin:4px 0}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .topbar{padding:9px 12px}
+  .filterbar,.main{padding:8px 12px}
+  #tagbar{padding:6px 12px}
+  .grid{grid-template-columns:1fr}
+  .auth-card{padding:24px}
+  .overlay{padding:0;align-items:flex-end}
+  .modal{border-radius:var(--r) var(--r) 0 0;max-height:95vh}
+  .logo .lname{display:none}
+  .sortrow label{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div id="auth">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="ico">🔐</div>
+      <h1>Content Vault</h1>
+      <p id="auth-sub">Your social media content, secured.</p>
+    </div>
+    <div id="setup-form">
+      <div class="fg"><label>Create Password</label><input type="password" id="sp1" placeholder="Choose a strong password" autocomplete="new-password"></div>
+      <div class="fg"><label>Confirm Password</label><input type="password" id="sp2" placeholder="Confirm password" autocomplete="new-password"></div>
+      <div class="err" id="se"></div>
+      <button class="btn btn-primary btn-full" onclick="doSetup()">Create Vault →</button>
+    </div>
+    <div id="login-form" style="display:none">
+      <div class="fg"><label>Password</label><input type="password" id="lp" placeholder="Enter your password" autocomplete="current-password"></div>
+      <div class="err" id="le"></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Unlock Vault →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="logo"><span>🗄️</span><span class="lname">Content Vault</span></div>
+    <div class="searchbox">
+      <span class="si">🔍</span>
+      <input type="text" id="search" placeholder="Search titles, tags, descriptions…" oninput="render()">
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-primary" onclick="openAdd()">+ Add</button>
+      <div class="ddwrap">
+        <button class="btn btn-ghost" id="menubtn" onclick="toggleDD()">☰ Menu</button>
+        <div class="ddmenu" id="ddmenu">
+          <div class="ddi" onclick="doExport()">📤 Export Backup</div>
+          <div class="ddi" onclick="trigImport()">📥 Import Backup</div>
+          <div class="sep"></div>
+          <div class="ddi" onclick="openChPass()">🔑 Change Password</div>
+          <div class="ddi danger" onclick="lockVault()">🔒 Lock Vault</div>
+        </div>
+      </div>
+      <input type="file" id="importfile" accept=".json" style="display:none" onchange="doImport(event)">
+    </div>
+  </div>
+
+  <!-- Filterbar -->
+  <div class="filterbar">
+    <div class="cat-tabs" id="cattabs">
+      <button class="cat-tab on" data-c="all" onclick="setCat('all',this)">All</button>
+      <button class="cat-tab" data-c="image" onclick="setCat('image',this)">🖼 Images</button>
+      <button class="cat-tab" data-c="video" onclick="setCat('video',this)">🎥 Videos</button>
+      <button class="cat-tab" data-c="script" onclick="setCat('script',this)">📝 Scripts</button>
+      <button class="cat-tab" data-c="text" onclick="setCat('text',this)">💬 Text</button>
+    </div>
+    <div class="sortrow">
+      <label>Sort</label>
+      <select id="sortsel" onchange="render()">
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="az">Title A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Tag strip -->
+  <div id="tagbar">
+    <span style="font-size:11px;color:var(--txt3);white-space:nowrap">Tags:</span>
+    <div id="tagchips" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="main-hd">
+      <span class="item-count" id="icount">0 items</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">
+      <div class="eico">📭</div>
+      <h3 id="empty-h">Nothing here yet</h3>
+      <p id="empty-p">Add your first piece of content to get started.</p>
+      <button class="btn btn-primary" onclick="openAdd()">+ Add Content</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOCK SCREEN ══ -->
+<div id="lockscreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="ico">🔒</div>
+      <h1>Vault Locked</h1>
+      <p>Locked due to inactivity.</p>
+    </div>
+    <div class="fg"><label>Password</label><input type="password" id="ulp" placeholder="Enter your password" autocomplete="current-password"></div>
+    <div class="err" id="ule"></div>
+    <button class="btn btn-primary btn-full" onclick="doUnlock()">Unlock →</button>
+  </div>
+</div>
+
+<!-- ══ ADD/EDIT MODAL ══ -->
+<div class="overlay" id="editmodal">
+  <div class="modal">
+    <div class="mhd">
+      <h2 id="modaltitle">Add Content</h2>
+      <button class="btn-icon" onclick="closeEdit()" style="font-size:18px">✕</button>
+    </div>
+    <div class="mbody">
+      <input type="hidden" id="eid">
+
+      <div class="fg">
+        <label>Category *</label>
+        <select id="ecat" onchange="onCatChange()">
+          <option value="image">🖼 Image</option>
+          <option value="video">🎥 Video</option>
+          <option value="script">📝 Script / Caption</option>
+          <option value="text">💬 Text Note</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label>Title *</label>
+        <input type="text" id="etitle" placeholder="Give this content a descriptive title">
+      </div>
+
+      <!-- Media section -->
+      <div id="mediasec">
+        <div class="fg">
+          <label>Upload File</label>
+          <div class="dropzone" id="dz" onclick="document.getElementById('filein').click()">
+            <input type="file" id="filein" onchange="onFileUp(event)">
+            <div class="dico">📁</div>
+            <p>Click or drag &amp; drop a file here</p>
+          </div>
+          <div class="or-sep">or</div>
+          <input type="url" id="eurl" placeholder="Paste a URL (https://…)" oninput="onUrlIn()">
+          <div class="mediaprev" id="mprev"></div>
+        </div>
+      </div>
+
+      <!-- Text section -->
+      <div id="textsec" style="display:none">
+        <div class="fg">
+          <label>Content *</label>
+          <textarea id="econtent" placeholder="Enter your caption, script, or note…" rows="7"></textarea>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Description <span style="color:var(--txt3);font-weight:400;text-transform:none">(optional notes)</span></label>
+        <textarea id="edesc" placeholder="Add notes, context, or a short description…" rows="3"></textarea>
+      </div>
+
+      <div class="fg">
+        <label>Tags <span style="color:var(--txt3);font-weight:400;text-transform:none">— press Enter or comma to add</span></label>
+        <div class="tagsinput" id="taginput" onclick="document.getElementById('tagfield').focus()">
+          <div id="tagpills" style="display:contents"></div>
+          <input type="text" id="tagfield" placeholder="Add tags…" onkeydown="onTagKey(event)" oninput="onTagIn(event)">
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save Content</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DELETE MODAL ══ -->
+<div class="overlay" id="delmodal">
+  <div class="modal modal-sm">
+    <div class="mhd">
+      <h2>Delete Item</h2>
+      <button class="btn-icon" onclick="closeDel()" style="font-size:18px">✕</button>
+    </div>
+    <div class="mbody">
+      <p style="color:var(--txt2);line-height:1.6">Are you sure you want to delete <strong id="delname" style="color:var(--txt1)"></strong>? This cannot be undone.</p>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeDel()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDel()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHANGE PASSWORD MODAL ══ -->
+<div class="overlay" id="chpassmodal">
+  <div class="modal modal-sm">
+    <div class="mhd">
+      <h2>Change Password</h2>
+      <button class="btn-icon" onclick="closeChPass()" style="font-size:18px">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="fg"><label>Current Password</label><input type="password" id="cp0" placeholder="Current password"></div>
+      <div class="fg"><label>New Password</label><input type="password" id="cp1" placeholder="New password (min 4 chars)"></div>
+      <div class="fg"><label>Confirm New Password</label><input type="password" id="cp2" placeholder="Confirm new password"></div>
+      <div class="err" id="cpe"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeChPass()">Cancel</button>
+      <button class="btn btn-primary" onclick="doChPass()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIGHTBOX ══ -->
+<div id="lb" onclick="closeLB()">
+  <button class="lbclose" onclick="closeLB()">✕</button>
+  <div id="lbcontent" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- ══ TOASTS ══ -->
+<div id="toasts"></div>
+
+<script>
+/* ════════════════════════════════════════
+   CONSTANTS & STATE
+════════════════════════════════════════ */
+const DKEY = 'cv_data';
+const HKEY = 'cv_hash';
+const LOCK_MS = 10 * 60 * 1000;
+
+const S = {
+  items: [],
+  cat: 'all',
+  tag: null,
+  allTags: []
+};
+
+let editId = null;
+let delId = null;
+let modalTags = [];
+let fileData = null;
+let lockTimer = null;
+
+/* ════════════════════════════════════════
+   CRYPTO
+════════════════════════════════════════ */
+async function sha256(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join('');
+}
+
+/* ════════════════════════════════════════
+   AUTH
+════════════════════════════════════════ */
+async function boot() {
+  const h = ls(HKEY);
+  if (h) {
+    id('setup-form').style.display = 'none';
+    id('login-form').style.display = 'block';
+    id('auth-sub').textContent = 'Enter your password to access the vault.';
+    id('lp').onkeydown = e => e.key === 'Enter' && doLogin();
+  } else {
+    id('sp1').onkeydown = e => e.key === 'Enter' && doSetup();
+    id('sp2').onkeydown = e => e.key === 'Enter' && doSetup();
+  }
+  id('ulp').onkeydown = e => e.key === 'Enter' && doUnlock();
+}
+
+async function doSetup() {
+  const p = id('sp1').value, c = id('sp2').value;
+  const e = id('se');
+  hideErr(e);
+  if (!p || p.length < 4) return showErr(e, 'Password must be at least 4 characters.');
+  if (p !== c) return showErr(e, 'Passwords do not match.');
+  lset(HKEY, await sha256(p));
+  unlockApp();
+}
+
+async function doLogin() {
+  const p = id('lp').value;
+  const e = id('le');
+  hideErr(e);
+  if (!p) return showErr(e, 'Please enter your password.');
+  if (await sha256(p) === ls(HKEY)) { unlockApp(); }
+  else showErr(e, 'Incorrect password. Please try again.');
+}
+
+async function doUnlock() {
+  const p = id('ulp').value;
+  const e = id('ule');
+  hideErr(e);
+  if (!p) return showErr(e, 'Please enter your password.');
+  if (await sha256(p) === ls(HKEY)) {
+    id('lockscreen').classList.remove('on');
+    id('ulp').value = '';
+    resetLock();
+    toast('Vault unlocked.', 'success');
+  } else showErr(e, 'Incorrect password.');
+}
+
+function unlockApp() {
+  id('auth').style.display = 'none';
+  id('app').classList.add('on');
+  loadData();
+  render();
+  rebuildTags();
+  resetLock();
+  setupActivity();
+}
+
+function lockVault() {
+  closeDD();
+  id('lockscreen').classList.add('on');
+  id('ulp').value = '';
+  clearTimeout(lockTimer);
+  toast('Vault locked.', 'info');
+}
+
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+function hideErr(el) { el.style.display = 'none'; }
+
+/* ════════════════════════════════════════
+   INACTIVITY LOCK
+════════════════════════════════════════ */
+function resetLock() {
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(lockVault, LOCK_MS);
+}
+function setupActivity() {
+  ['mousedown','mousemove','keydown','touchstart','wheel'].forEach(ev =>
+    document.addEventListener(ev, resetLock, { passive: true })
+  );
+}
+
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+function loadData() {
+  try {
+    const raw = ls(DKEY);
+    if (raw) S.items = JSON.parse(raw).items || [];
+  } catch { S.items = []; }
+  buildTagList();
+}
+
+function saveData() {
+  lset(DKEY, JSON.stringify({ items: S.items }));
+}
+
+function buildTagList() {
+  const t = new Set();
+  S.items.forEach(i => (i.tags || []).forEach(x => t.add(x)));
+  S.allTags = [...t].sort();
+}
+
+/* ════════════════════════════════════════
+   RENDER
+════════════════════════════════════════ */
+function render() {
+  const q = (id('search').value || '').toLowerCase().trim();
+  const sort = id('sortsel').value;
+  let items = [...S.items];
+
+  if (S.cat !== 'all') items = items.filter(i => i.category === S.cat);
+  if (S.tag) items = items.filter(i => (i.tags || []).includes(S.tag));
+
+  if (q) {
+    items = items.filter(i => {
+      const tx = (t) => (t || '').toLowerCase().includes(q);
+      return tx(i.title) || tx(i.description) || (i.tags || []).some(t => t.toLowerCase().includes(q)) ||
+        ((i.category === 'script' || i.category === 'text') && tx(i.content));
+    });
+  }
+
+  items.sort((a, b) => {
+    if (sort === 'newest') return +new Date(b.dateAdded) - +new Date(a.dateAdded);
+    if (sort === 'oldest') return +new Date(a.dateAdded) - +new Date(b.dateAdded);
+    return (a.title || '').localeCompare(b.title || '');
+  });
+
+  const grid = id('grid');
+  const empty = id('empty');
+  grid.innerHTML = '';
+
+  id('icount').textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+  if (items.length === 0) {
+    empty.style.display = 'block';
+    grid.style.display = 'none';
+    if (q || S.cat !== 'all' || S.tag) {
+      id('empty-h').textContent = 'No results found';
+      id('empty-p').textContent = 'Try a different search or filter.';
+      empty.querySelector('.btn').style.display = 'none';
+    } else {
+      id('empty-h').textContent = 'Nothing here yet';
+      id('empty-p').textContent = 'Add your first piece of content to get started.';
+      empty.querySelector('.btn').style.display = '';
+    }
+  } else {
+    empty.style.display = 'none';
+    grid.style.display = 'grid';
+    items.forEach(i => grid.appendChild(makeCard(i)));
+  }
+}
+
+function makeCard(item) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.cat = item.category;
+
+  const catLabel = { image: 'Image', video: 'Video', script: 'Script', text: 'Text' }[item.category] || item.category;
+  const isMedia = item.category === 'image' || item.category === 'video';
+  const isText = !isMedia;
+  const isImg = item.category === 'image';
+
+  let thumbInner = '';
+  if (item.category === 'image' && item.content) {
+    thumbInner = `<img src="${esc(item.content)}" alt="${esc(item.title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="bigico" style="display:none">🖼</div>`;
+  } else if (item.category === 'video' && item.content && item.content.startsWith('data:')) {
+    thumbInner = `<video src="${esc(item.content)}" muted preload="metadata"></video>`;
+  } else if (item.category === 'image' || item.category === 'video') {
+    thumbInner = `<div class="bigico">${item.category === 'image' ? '🖼' : '🎥'}</div>`;
+  } else {
+    thumbInner = `<div class="textprev">${esc(item.content || '')}</div>`;
+  }
+
+  const tagsHTML = (item.tags || []).map(t =>
+    `<span class="ctag" data-tag="${esc(t)}">#${esc(t)}</span>`
+  ).join('');
+
+  const date = new Date(item.dateAdded).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+  el.innerHTML = `
+    <div class="card-thumb" id="thumb-${item.id}">
+      ${thumbInner}
+      <span class="badge badge-${item.category}">${catLabel}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-title">${esc(item.title)}</div>
+      ${item.description ? `<div class="card-desc">${esc(item.description)}</div>` : '<div class="card-desc" style="flex:1"></div>'}
+      ${tagsHTML ? `<div class="card-tags">${tagsHTML}</div>` : ''}
+      <div class="card-meta">Added ${date}</div>
+      <div class="card-actions">
+        ${isText ? `<button class="btn-icon" title="Copy to clipboard" data-copy="${item.id}">📋</button>` : ''}
+        ${isImg && item.content ? `<button class="btn-icon" title="View full size" data-lb="${item.id}">🔍</button>` : ''}
+        <button class="btn-icon" title="Edit" data-edit="${item.id}">✏️</button>
+        <button class="btn-icon" title="Delete" data-del="${item.id}" data-delname="${esc(item.title)}">🗑️</button>
+      </div>
+    </div>`;
+
+  // Events — attach properly to avoid inline-onclick issues with base64
+  if (isImg && item.content) {
+    el.querySelector('.card-thumb').addEventListener('click', () => openLB(item.id));
+  }
+  el.querySelectorAll('.ctag').forEach(chip =>
+    chip.addEventListener('click', () => setTag(chip.dataset.tag))
+  );
+  const copyBtn = el.querySelector('[data-copy]');
+  if (copyBtn) copyBtn.addEventListener('click', () => doCopy(item.id));
+  const lbBtn = el.querySelector('[data-lb]');
+  if (lbBtn) lbBtn.addEventListener('click', e => { e.stopPropagation(); openLB(item.id); });
+  el.querySelector('[data-edit]').addEventListener('click', () => openEdit(item.id));
+  el.querySelector('[data-del]').addEventListener('click', () => openDel(item.id, item.title));
+
+  return el;
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ════════════════════════════════════════
+   CATEGORIES & TAGS
+════════════════════════════════════════ */
+function setCat(cat, btn) {
+  S.cat = cat;
+  S.tag = null;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  rebuildTagChips();
+  render();
+}
+
+function setTag(tag) {
+  S.tag = S.tag === tag ? null : tag;
+  rebuildTagChips();
+  render();
+}
+
+function rebuildTags() {
+  buildTagList();
+  rebuildTagChips();
+}
+
+function rebuildTagChips() {
+  buildTagList();
+  const bar = id('tagbar');
+  const chips = id('tagchips');
+  chips.innerHTML = '';
+  if (S.allTags.length === 0) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  S.allTags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'tagchip' + (S.tag === tag ? ' on' : '');
+    btn.textContent = '#' + tag;
+    btn.onclick = () => setTag(tag);
+    chips.appendChild(btn);
+  });
+}
+
+/* ════════════════════════════════════════
+   ADD / EDIT MODAL
+════════════════════════════════════════ */
+function openAdd() {
+  closeDD();
+  editId = null; fileData = null; modalTags = [];
+  id('modaltitle').textContent = 'Add Content';
+  id('eid').value = '';
+  id('ecat').value = 'image';
+  id('etitle').value = '';
+  id('eurl').value = '';
+  id('econtent').value = '';
+  id('edesc').value = '';
+  id('mprev').style.display = 'none';
+  id('mprev').innerHTML = '';
+  renderPills();
+  onCatChange();
+  id('editmodal').classList.add('on');
+  setTimeout(() => id('etitle').focus(), 80);
+}
+
+function openEdit(itemId) {
+  const item = S.items.find(i => i.id === itemId);
+  if (!item) return;
+  editId = itemId; fileData = null; modalTags = [...(item.tags || [])];
+  id('modaltitle').textContent = 'Edit Content';
+  id('eid').value = itemId;
+  id('ecat').value = item.category;
+  id('etitle').value = item.title || '';
+  id('edesc').value = item.description || '';
+  id('eurl').value = '';
+  id('econtent').value = '';
+  id('mprev').style.display = 'none';
+  id('mprev').innerHTML = '';
+  onCatChange();
+  if (item.category === 'image' || item.category === 'video') {
+    if (item.content && item.content.startsWith('data:')) {
+      fileData = item.content;
+      showPrev(item.content, item.category);
+    } else if (item.content) {
+      id('eurl').value = item.content;
+      showPrev(item.content, item.category);
+    }
+  } else {
+    id('econtent').value = item.content || '';
+  }
+  renderPills();
+  id('editmodal').classList.add('on');
+}
+
+function closeEdit() {
+  id('editmodal').classList.remove('on');
+  editId = null; fileData = null; modalTags = [];
+}
+
+function onCatChange() {
+  const cat = id('ecat').value;
+  const isMedia = cat === 'image' || cat === 'video';
+  id('mediasec').style.display = isMedia ? 'block' : 'none';
+  id('textsec').style.display = isMedia ? 'none' : 'block';
+  id('filein').accept = cat === 'image' ? 'image/*' : cat === 'video' ? 'video/*' : '*/*';
+}
+
+/* ── File / URL ── */
+function onFileUp(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const cat = id('ecat').value;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    fileData = ev.target.result;
+    id('eurl').value = '';
+    showPrev(fileData, cat);
+  };
+  reader.readAsDataURL(file);
+}
+
+function onUrlIn() {
+  const url = id('eurl').value.trim();
+  const cat = id('ecat').value;
+  fileData = null;
+  if (url) showPrev(url, cat);
+  else { id('mprev').style.display = 'none'; id('mprev').innerHTML = ''; }
+}
+
+function showPrev(src, cat) {
+  const p = id('mprev');
+  p.style.display = 'flex';
+  p.innerHTML = cat === 'image'
+    ? `<img src="${esc(src)}" style="max-width:100%;max-height:190px;object-fit:contain">`
+    : `<video src="${esc(src)}" controls style="max-width:100%;max-height:190px"></video>`;
+}
+
+/* ── Drag & drop ── */
+const dz = id('dz');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const cat = id('ecat').value;
+  const reader = new FileReader();
+  reader.onload = ev => { fileData = ev.target.result; id('eurl').value = ''; showPrev(fileData, cat); };
+  reader.readAsDataURL(file);
+});
+
+/* ── Tags pills ── */
+function renderPills() {
+  const container = id('tagpills');
+  container.innerHTML = '';
+  modalTags.forEach(tag => {
+    const pill = document.createElement('span');
+    pill.className = 'tpill';
+    pill.innerHTML = `${esc(tag)}<button type="button" onclick="removeTag('${esc(tag)}')">×</button>`;
+    container.appendChild(pill);
+  });
+}
+
+function onTagKey(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    pushTag(e.target.value);
+  } else if (e.key === 'Backspace' && !e.target.value && modalTags.length) {
+    modalTags.pop();
+    renderPills();
+  }
+}
+
+function onTagIn(e) {
+  if (e.target.value.endsWith(',')) pushTag(e.target.value.slice(0, -1));
+}
+
+function pushTag(raw) {
+  const tag = raw.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-_]/g, '');
+  if (tag && !modalTags.includes(tag)) { modalTags.push(tag); renderPills(); }
+  id('tagfield').value = '';
+}
+
+function removeTag(tag) {
+  modalTags = modalTags.filter(t => t !== tag);
+  renderPills();
+}
+
+/* ── Save ── */
+function saveItem() {
+  const cat = id('ecat').value;
+  const title = id('etitle').value.trim();
+  const desc = id('edesc').value.trim();
+  if (!title) return toast('Please enter a title.', 'error');
+
+  // flush pending tag input
+  const tf = id('tagfield').value.trim();
+  if (tf) pushTag(tf);
+
+  let content = '';
+  if (cat === 'image' || cat === 'video') {
+    content = fileData || id('eurl').value.trim();
+    if (!content) return toast('Please upload a file or enter a URL.', 'error');
+  } else {
+    content = id('econtent').value.trim();
+    if (!content) return toast('Please enter some content.', 'error');
+  }
+
+  const now = new Date().toISOString();
+  if (editId) {
+    const idx = S.items.findIndex(i => i.id === editId);
+    if (idx >= 0) S.items[idx] = { ...S.items[idx], title, category: cat, content, description: desc, tags: [...modalTags], dateModified: now };
+    toast('Content updated!', 'success');
+  } else {
+    S.items.unshift({ id: uid(), title, category: cat, content, description: desc, tags: [...modalTags], dateAdded: now, dateModified: now });
+    toast('Content saved!', 'success');
+  }
+
+  saveData(); rebuildTags(); render(); closeEdit();
+}
+
+/* ════════════════════════════════════════
+   DELETE
+════════════════════════════════════════ */
+function openDel(itemId, title) {
+  delId = itemId;
+  id('delname').textContent = `"${title}"`;
+  id('delmodal').classList.add('on');
+}
+function closeDel() { delId = null; id('delmodal').classList.remove('on'); }
+function confirmDel() {
+  if (!delId) return;
+  S.items = S.items.filter(i => i.id !== delId);
+  saveData(); rebuildTags(); render(); closeDel();
+  toast('Item deleted.', 'info');
+}
+
+/* ════════════════════════════════════════
+   COPY TO CLIPBOARD
+════════════════════════════════════════ */
+function doCopy(itemId) {
+  const item = S.items.find(i => i.id === itemId);
+  if (!item) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(item.content || '').then(() => toast('Copied to clipboard!', 'success')).catch(fallbackCopy.bind(null, item.content));
+  } else fallbackCopy(item.content);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text || '';
+  Object.assign(ta.style, { position: 'fixed', opacity: 0 });
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Copied to clipboard!', 'success'); }
+  catch { toast('Copy failed — select manually.', 'error'); }
+  document.body.removeChild(ta);
+}
+
+/* ════════════════════════════════════════
+   LIGHTBOX
+════════════════════════════════════════ */
+function openLB(itemId) {
+  const item = S.items.find(i => i.id === itemId);
+  if (!item || !item.content) return;
+  id('lbcontent').innerHTML = `<img src="${esc(item.content)}" alt="${esc(item.title)}">`;
+  id('lb').classList.add('on');
+}
+function closeLB() { id('lb').classList.remove('on'); id('lbcontent').innerHTML = ''; }
+
+/* ════════════════════════════════════════
+   EXPORT / IMPORT
+════════════════════════════════════════ */
+function doExport() {
+  closeDD();
+  const blob = new Blob([JSON.stringify({ version: 1, exportDate: new Date().toISOString(), items: S.items }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `content-vault-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Backup exported!', 'success');
+}
+
+function trigImport() { closeDD(); id('importfile').click(); }
+
+function doImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.items)) return toast('Invalid backup file.', 'error');
+      const existing = new Set(S.items.map(i => i.id));
+      let added = 0;
+      data.items.forEach(item => { if (!existing.has(item.id)) { S.items.push(item); added++; } });
+      saveData(); rebuildTags(); render();
+      toast(`Imported ${added} new item${added !== 1 ? 's' : ''}.`, 'success');
+    } catch { toast('Failed to read file — invalid JSON.', 'error'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ════════════════════════════════════════
+   CHANGE PASSWORD
+════════════════════════════════════════ */
+function openChPass() {
+  closeDD();
+  id('cp0').value = ''; id('cp1').value = ''; id('cp2').value = '';
+  hideErr(id('cpe'));
+  id('chpassmodal').classList.add('on');
+}
+function closeChPass() { id('chpassmodal').classList.remove('on'); }
+async function doChPass() {
+  const cur = id('cp0').value, np = id('cp1').value, nc = id('cp2').value;
+  const e = id('cpe');
+  hideErr(e);
+  if (!cur || !np || !nc) return showErr(e, 'All fields are required.');
+  if (np.length < 4) return showErr(e, 'New password must be at least 4 characters.');
+  if (np !== nc) return showErr(e, 'New passwords do not match.');
+  if (await sha256(cur) !== ls(HKEY)) return showErr(e, 'Current password is incorrect.');
+  lset(HKEY, await sha256(np));
+  closeChPass();
+  toast('Password updated!', 'success');
+}
+
+/* ════════════════════════════════════════
+   DROPDOWN
+════════════════════════════════════════ */
+function toggleDD() { id('ddmenu').classList.toggle('on'); }
+function closeDD() { id('ddmenu').classList.remove('on'); }
+document.addEventListener('click', e => {
+  if (!id('menubtn').contains(e.target) && !id('ddmenu').contains(e.target)) closeDD();
+});
+
+/* ════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeLB(); closeEdit(); closeDel(); closeChPass(); closeDD();
+  }
+});
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+function toast(msg, type = 'info') {
+  const icons = { success: '✓', error: '✕', info: 'ℹ', warn: '⚠' };
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<span>${icons[type] || 'ℹ'}</span>${msg}`;
+  id('toasts').appendChild(el);
+  setTimeout(() => { el.style.animation = 'tout .3s ease forwards'; setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+/* ════════════════════════════════════════
+   UTILS
+════════════════════════════════════════ */
+function id(x) { return document.getElementById(x); }
+function ls(k) { return localStorage.getItem(k); }
+function lset(k, v) { localStorage.setItem(k, v); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ── Start ── */
+boot();
+</script>
+</body>
+</html>
