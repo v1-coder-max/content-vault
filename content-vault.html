@@ -7,8 +7,8 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg0:#0d0d12;--bg1:#13131c;--bg2:#1a1a26;--bg3:#20202e;
-  --border:#2c2c42;--border2:#38385a;
+  --bg0:#0d0d12;--bg1:#13131c;--bg2:#1a1a26;
+  --border:#2c2c42;
   --accent:#7c6af7;--accent2:#6a58e8;--accentbg:rgba(124,106,247,.13);
   --txt1:#eaeaf4;--txt2:#9898b8;--txt3:#5a5a7a;
   --red:#e05555;--green:#4ecb71;--yellow:#e0a040;--blue:#4e90e0;
@@ -40,22 +40,17 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
 .btn-icon{display:inline-flex;align-items:center;justify-content:center;padding:6px;border:none;border-radius:var(--rs);background:transparent;color:var(--txt2);cursor:pointer;transition:all .18s;font-size:14px;line-height:1}
 .btn-icon:hover{background:var(--accentbg);color:var(--accent)}
 
-/* ── Fg ── */
+/* ── Form group ── */
 .fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
 .fg:last-child{margin-bottom:0}
 
-/* ── Error ── */
-.err{color:var(--red);font-size:12px;display:none;margin-top:4px}
-
 /* ══════════════════════════════════════
-   AUTH SCREEN
+   LOADING
 ══════════════════════════════════════ */
-#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg0);z-index:1000;padding:20px}
-.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:36px;width:100%;max-width:380px;box-shadow:var(--sh)}
-.auth-logo{text-align:center;margin-bottom:28px}
-.auth-logo .ico{font-size:44px;margin-bottom:10px}
-.auth-logo h1{font-size:22px;font-weight:700}
-.auth-logo p{font-size:13px;color:var(--txt2);margin-top:4px}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--bg0);z-index:100}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{font-size:13px;color:var(--txt3)}
 
 /* ══════════════════════════════════════
    APP SHELL
@@ -71,6 +66,15 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
 .searchbox input{padding-left:34px;border-radius:20px;background:var(--bg0)}
 .searchbox .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:13px;pointer-events:none}
 .topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+/* ── Storage bar ── */
+.storagebar{background:var(--bg0);border-bottom:1px solid var(--border);padding:5px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.storage-label{font-size:11px;color:var(--txt3);white-space:nowrap}
+.storage-track{flex:1;max-width:180px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.storage-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.storage-fill.warn{background:var(--yellow)}
+.storage-fill.full{background:var(--red)}
+.storage-text{font-size:11px;color:var(--txt3)}
 
 /* ── Filterbar ── */
 .filterbar{background:var(--bg1);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
@@ -170,12 +174,6 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
 .lbclose:hover{background:rgba(255,255,255,.22)}
 
 /* ══════════════════════════════════════
-   LOCK OVERLAY
-══════════════════════════════════════ */
-#lockscreen{position:fixed;inset:0;background:var(--bg0);display:none;align-items:center;justify-content:center;z-index:800;padding:20px}
-#lockscreen.on{display:flex}
-
-/* ══════════════════════════════════════
    TOASTS
 ══════════════════════════════════════ */
 #toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:999}
@@ -202,36 +200,20 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
   .filterbar,.main{padding:8px 12px}
   #tagbar{padding:6px 12px}
   .grid{grid-template-columns:1fr}
-  .auth-card{padding:24px}
   .overlay{padding:0;align-items:flex-end}
   .modal{border-radius:var(--r) var(--r) 0 0;max-height:95vh}
   .logo .lname{display:none}
   .sortrow label{display:none}
+  .storagebar{padding:5px 12px}
 }
 </style>
 </head>
 <body>
 
-<!-- ══ AUTH SCREEN ══ -->
-<div id="auth">
-  <div class="auth-card">
-    <div class="auth-logo">
-      <div class="ico">🔐</div>
-      <h1>Content Vault</h1>
-      <p id="auth-sub">Your social media content, secured.</p>
-    </div>
-    <div id="setup-form">
-      <div class="fg"><label>Create Password</label><input type="password" id="sp1" placeholder="Choose a strong password" autocomplete="new-password"></div>
-      <div class="fg"><label>Confirm Password</label><input type="password" id="sp2" placeholder="Confirm password" autocomplete="new-password"></div>
-      <div class="err" id="se"></div>
-      <button class="btn btn-primary btn-full" onclick="doSetup()">Create Vault →</button>
-    </div>
-    <div id="login-form" style="display:none">
-      <div class="fg"><label>Password</label><input type="password" id="lp" placeholder="Enter your password" autocomplete="current-password"></div>
-      <div class="err" id="le"></div>
-      <button class="btn btn-primary btn-full" onclick="doLogin()">Unlock Vault →</button>
-    </div>
-  </div>
+<!-- ══ LOADING ══ -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Opening vault…</p>
 </div>
 
 <!-- ══ APP ══ -->
@@ -252,12 +234,18 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
           <div class="ddi" onclick="doExport()">📤 Export Backup</div>
           <div class="ddi" onclick="trigImport()">📥 Import Backup</div>
           <div class="sep"></div>
-          <div class="ddi" onclick="openChPass()">🔑 Change Password</div>
-          <div class="ddi danger" onclick="lockVault()">🔒 Lock Vault</div>
+          <div class="ddi danger" onclick="confirmClearAll()">🗑️ Clear All Data</div>
         </div>
       </div>
       <input type="file" id="importfile" accept=".json" style="display:none" onchange="doImport(event)">
     </div>
+  </div>
+
+  <!-- Storage indicator -->
+  <div class="storagebar">
+    <span class="storage-label">Storage used:</span>
+    <div class="storage-track"><div class="storage-fill" id="sfill" style="width:0%"></div></div>
+    <span class="storage-text" id="stext">calculating…</span>
   </div>
 
   <!-- Filterbar -->
@@ -294,23 +282,9 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
     <div class="empty" id="empty" style="display:none">
       <div class="eico">📭</div>
       <h3 id="empty-h">Nothing here yet</h3>
-      <p id="empty-p">Add your first piece of content to get started.</p>
-      <button class="btn btn-primary" onclick="openAdd()">+ Add Content</button>
+      <p id="empty-p">Add your first meme, video, caption or note.</p>
+      <button class="btn btn-primary" id="empty-btn" onclick="openAdd()">+ Add Content</button>
     </div>
-  </div>
-</div>
-
-<!-- ══ LOCK SCREEN ══ -->
-<div id="lockscreen">
-  <div class="auth-card">
-    <div class="auth-logo">
-      <div class="ico">🔒</div>
-      <h1>Vault Locked</h1>
-      <p>Locked due to inactivity.</p>
-    </div>
-    <div class="fg"><label>Password</label><input type="password" id="ulp" placeholder="Enter your password" autocomplete="current-password"></div>
-    <div class="err" id="ule"></div>
-    <button class="btn btn-primary btn-full" onclick="doUnlock()">Unlock →</button>
   </div>
 </div>
 
@@ -327,8 +301,8 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
       <div class="fg">
         <label>Category *</label>
         <select id="ecat" onchange="onCatChange()">
-          <option value="image">🖼 Image</option>
-          <option value="video">🎥 Video</option>
+          <option value="image">🖼 Image / Meme</option>
+          <option value="video">🎥 Video / Reel</option>
           <option value="script">📝 Script / Caption</option>
           <option value="text">💬 Text Note</option>
         </select>
@@ -346,10 +320,10 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
           <div class="dropzone" id="dz" onclick="document.getElementById('filein').click()">
             <input type="file" id="filein" onchange="onFileUp(event)">
             <div class="dico">📁</div>
-            <p>Click or drag &amp; drop a file here</p>
+            <p>Click or drag &amp; drop — images, videos, memes, anything</p>
           </div>
-          <div class="or-sep">or</div>
-          <input type="url" id="eurl" placeholder="Paste a URL (https://…)" oninput="onUrlIn()">
+          <div class="or-sep">or paste a URL</div>
+          <input type="url" id="eurl" placeholder="https://…" oninput="onUrlIn()">
           <div class="mediaprev" id="mprev"></div>
         </div>
       </div>
@@ -364,20 +338,20 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
 
       <div class="fg">
         <label>Description <span style="color:var(--txt3);font-weight:400;text-transform:none">(optional notes)</span></label>
-        <textarea id="edesc" placeholder="Add notes, context, or a short description…" rows="3"></textarea>
+        <textarea id="edesc" placeholder="Add context, source, or notes…" rows="3"></textarea>
       </div>
 
       <div class="fg">
         <label>Tags <span style="color:var(--txt3);font-weight:400;text-transform:none">— press Enter or comma to add</span></label>
         <div class="tagsinput" id="taginput" onclick="document.getElementById('tagfield').focus()">
           <div id="tagpills" style="display:contents"></div>
-          <input type="text" id="tagfield" placeholder="Add tags…" onkeydown="onTagKey(event)" oninput="onTagIn(event)">
+          <input type="text" id="tagfield" placeholder="e.g. meme, reel, funny…" onkeydown="onTagKey(event)" oninput="onTagIn(event)">
         </div>
       </div>
     </div>
     <div class="mfoot">
       <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveItem()">Save Content</button>
+      <button class="btn btn-primary" id="savebtn" onclick="saveItem()">Save Content</button>
     </div>
   </div>
 </div>
@@ -399,22 +373,19 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
   </div>
 </div>
 
-<!-- ══ CHANGE PASSWORD MODAL ══ -->
-<div class="overlay" id="chpassmodal">
+<!-- ══ CLEAR ALL MODAL ══ -->
+<div class="overlay" id="clearmodal">
   <div class="modal modal-sm">
     <div class="mhd">
-      <h2>Change Password</h2>
-      <button class="btn-icon" onclick="closeChPass()" style="font-size:18px">✕</button>
+      <h2>Clear All Data</h2>
+      <button class="btn-icon" onclick="id('clearmodal').classList.remove('on')" style="font-size:18px">✕</button>
     </div>
     <div class="mbody">
-      <div class="fg"><label>Current Password</label><input type="password" id="cp0" placeholder="Current password"></div>
-      <div class="fg"><label>New Password</label><input type="password" id="cp1" placeholder="New password (min 4 chars)"></div>
-      <div class="fg"><label>Confirm New Password</label><input type="password" id="cp2" placeholder="Confirm new password"></div>
-      <div class="err" id="cpe"></div>
+      <p style="color:var(--txt2);line-height:1.6">This will permanently delete <strong style="color:var(--red)">all content</strong> from your vault. Export a backup first if you want to keep anything.</p>
     </div>
     <div class="mfoot">
-      <button class="btn btn-ghost" onclick="closeChPass()">Cancel</button>
-      <button class="btn btn-primary" onclick="doChPass()">Update Password</button>
+      <button class="btn btn-ghost" onclick="id('clearmodal').classList.remove('on')">Cancel</button>
+      <button class="btn btn-danger" onclick="doClearAll()">Delete Everything</button>
     </div>
   </div>
 </div>
@@ -430,135 +401,103 @@ label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bott
 
 <script>
 /* ════════════════════════════════════════
-   CONSTANTS & STATE
+   INDEXEDDB SETUP
 ════════════════════════════════════════ */
-const DKEY = 'cv_data';
-const HKEY = 'cv_hash';
-const LOCK_MS = 10 * 60 * 1000;
+const DB_NAME = 'ContentVaultDB';
+const DB_VER  = 1;
+const STORE   = 'items';
+let db = null;
 
-const S = {
-  items: [],
-  cat: 'all',
-  tag: null,
-  allTags: []
-};
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onerror = () => rej(req.error);
+    req.onsuccess = () => { db = req.result; res(db); };
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE)) {
+        d.createObjectStore(STORE, { keyPath: 'id' });
+      }
+    };
+  });
+}
 
-let editId = null;
-let delId = null;
-let modalTags = [];
-let fileData = null;
-let lockTimer = null;
+function dbGetAll() {
+  return new Promise((res, rej) => {
+    const req = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror = () => rej(req.error);
+  });
+}
 
-/* ════════════════════════════════════════
-   CRYPTO
-════════════════════════════════════════ */
-async function sha256(s) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join('');
+function dbPut(item) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(STORE, 'readwrite').objectStore(STORE).put(item);
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function dbDelete(itemId) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(STORE, 'readwrite').objectStore(STORE).delete(itemId);
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function dbClear() {
+  return new Promise((res, rej) => {
+    const req = db.transaction(STORE, 'readwrite').objectStore(STORE).clear();
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
 }
 
 /* ════════════════════════════════════════
-   AUTH
+   STATE
+════════════════════════════════════════ */
+const S = { items: [], cat: 'all', tag: null, allTags: [] };
+let editId = null, delId = null, modalTags = [], fileData = null;
+
+/* ════════════════════════════════════════
+   BOOT
 ════════════════════════════════════════ */
 async function boot() {
-  const h = ls(HKEY);
-  if (h) {
-    id('setup-form').style.display = 'none';
-    id('login-form').style.display = 'block';
-    id('auth-sub').textContent = 'Enter your password to access the vault.';
-    id('lp').onkeydown = e => e.key === 'Enter' && doLogin();
-  } else {
-    id('sp1').onkeydown = e => e.key === 'Enter' && doSetup();
-    id('sp2').onkeydown = e => e.key === 'Enter' && doSetup();
-  }
-  id('ulp').onkeydown = e => e.key === 'Enter' && doUnlock();
-}
-
-async function doSetup() {
-  const p = id('sp1').value, c = id('sp2').value;
-  const e = id('se');
-  hideErr(e);
-  if (!p || p.length < 4) return showErr(e, 'Password must be at least 4 characters.');
-  if (p !== c) return showErr(e, 'Passwords do not match.');
-  lset(HKEY, await sha256(p));
-  unlockApp();
-}
-
-async function doLogin() {
-  const p = id('lp').value;
-  const e = id('le');
-  hideErr(e);
-  if (!p) return showErr(e, 'Please enter your password.');
-  if (await sha256(p) === ls(HKEY)) { unlockApp(); }
-  else showErr(e, 'Incorrect password. Please try again.');
-}
-
-async function doUnlock() {
-  const p = id('ulp').value;
-  const e = id('ule');
-  hideErr(e);
-  if (!p) return showErr(e, 'Please enter your password.');
-  if (await sha256(p) === ls(HKEY)) {
-    id('lockscreen').classList.remove('on');
-    id('ulp').value = '';
-    resetLock();
-    toast('Vault unlocked.', 'success');
-  } else showErr(e, 'Incorrect password.');
-}
-
-function unlockApp() {
-  id('auth').style.display = 'none';
-  id('app').classList.add('on');
-  loadData();
-  render();
-  rebuildTags();
-  resetLock();
-  setupActivity();
-}
-
-function lockVault() {
-  closeDD();
-  id('lockscreen').classList.add('on');
-  id('ulp').value = '';
-  clearTimeout(lockTimer);
-  toast('Vault locked.', 'info');
-}
-
-function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
-function hideErr(el) { el.style.display = 'none'; }
-
-/* ════════════════════════════════════════
-   INACTIVITY LOCK
-════════════════════════════════════════ */
-function resetLock() {
-  clearTimeout(lockTimer);
-  lockTimer = setTimeout(lockVault, LOCK_MS);
-}
-function setupActivity() {
-  ['mousedown','mousemove','keydown','touchstart','wheel'].forEach(ev =>
-    document.addEventListener(ev, resetLock, { passive: true })
-  );
-}
-
-/* ════════════════════════════════════════
-   DATA
-════════════════════════════════════════ */
-function loadData() {
   try {
-    const raw = ls(DKEY);
-    if (raw) S.items = JSON.parse(raw).items || [];
-  } catch { S.items = []; }
-  buildTagList();
+    await openDB();
+    S.items = await dbGetAll();
+    buildTagList();
+    id('loading').style.display = 'none';
+    id('app').classList.add('on');
+    render();
+    rebuildTagChips();
+    updateStorage();
+  } catch(e) {
+    id('loading').innerHTML = `<p style="color:var(--red)">Failed to open database: ${e.message}</p>`;
+  }
 }
 
-function saveData() {
-  lset(DKEY, JSON.stringify({ items: S.items }));
-}
-
-function buildTagList() {
-  const t = new Set();
-  S.items.forEach(i => (i.tags || []).forEach(x => t.add(x)));
-  S.allTags = [...t].sort();
+/* ════════════════════════════════════════
+   STORAGE INDICATOR
+════════════════════════════════════════ */
+async function updateStorage() {
+  try {
+    if (!navigator.storage || !navigator.storage.estimate) {
+      id('stext').textContent = 'N/A';
+      return;
+    }
+    const { usage, quota } = await navigator.storage.estimate();
+    const usedMB  = (usage  / 1024 / 1024).toFixed(1);
+    const totalGB = (quota  / 1024 / 1024 / 1024).toFixed(1);
+    const pct = Math.min((usage / quota) * 100, 100);
+    const fill = id('sfill');
+    fill.style.width = pct + '%';
+    fill.className = 'storage-fill' + (pct > 80 ? ' full' : pct > 60 ? ' warn' : '');
+    id('stext').textContent = `${usedMB} MB of ${totalGB} GB`;
+  } catch {
+    id('stext').textContent = 'N/A';
+  }
 }
 
 /* ════════════════════════════════════════
@@ -574,9 +513,10 @@ function render() {
 
   if (q) {
     items = items.filter(i => {
-      const tx = (t) => (t || '').toLowerCase().includes(q);
-      return tx(i.title) || tx(i.description) || (i.tags || []).some(t => t.toLowerCase().includes(q)) ||
-        ((i.category === 'script' || i.category === 'text') && tx(i.content));
+      const has = t => (t || '').toLowerCase().includes(q);
+      return has(i.title) || has(i.description) ||
+        (i.tags || []).some(t => t.toLowerCase().includes(q)) ||
+        ((i.category === 'script' || i.category === 'text') && has(i.content));
     });
   }
 
@@ -586,27 +526,21 @@ function render() {
     return (a.title || '').localeCompare(b.title || '');
   });
 
-  const grid = id('grid');
+  const grid  = id('grid');
   const empty = id('empty');
   grid.innerHTML = '';
-
   id('icount').textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`;
 
   if (items.length === 0) {
     empty.style.display = 'block';
-    grid.style.display = 'none';
-    if (q || S.cat !== 'all' || S.tag) {
-      id('empty-h').textContent = 'No results found';
-      id('empty-p').textContent = 'Try a different search or filter.';
-      empty.querySelector('.btn').style.display = 'none';
-    } else {
-      id('empty-h').textContent = 'Nothing here yet';
-      id('empty-p').textContent = 'Add your first piece of content to get started.';
-      empty.querySelector('.btn').style.display = '';
-    }
+    grid.style.display  = 'none';
+    const filtered = q || S.cat !== 'all' || S.tag;
+    id('empty-h').textContent   = filtered ? 'No results found' : 'Nothing here yet';
+    id('empty-p').textContent   = filtered ? 'Try a different search or filter.' : 'Add your first meme, video, caption or note.';
+    id('empty-btn').style.display = filtered ? 'none' : '';
   } else {
     empty.style.display = 'none';
-    grid.style.display = 'grid';
+    grid.style.display  = 'grid';
     items.forEach(i => grid.appendChild(makeCard(i)));
   }
 }
@@ -616,57 +550,49 @@ function makeCard(item) {
   el.className = 'card';
   el.dataset.cat = item.category;
 
-  const catLabel = { image: 'Image', video: 'Video', script: 'Script', text: 'Text' }[item.category] || item.category;
-  const isMedia = item.category === 'image' || item.category === 'video';
-  const isText = !isMedia;
+  const label = { image:'Image', video:'Video', script:'Script', text:'Text' }[item.category] || '';
   const isImg = item.category === 'image';
 
-  let thumbInner = '';
+  let thumb = '';
   if (item.category === 'image' && item.content) {
-    thumbInner = `<img src="${esc(item.content)}" alt="${esc(item.title)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="bigico" style="display:none">🖼</div>`;
+    thumb = `<img src="${esc(item.content)}" alt="${esc(item.title)}" loading="lazy">`;
   } else if (item.category === 'video' && item.content && item.content.startsWith('data:')) {
-    thumbInner = `<video src="${esc(item.content)}" muted preload="metadata"></video>`;
+    thumb = `<video src="${esc(item.content)}" muted preload="metadata"></video>`;
   } else if (item.category === 'image' || item.category === 'video') {
-    thumbInner = `<div class="bigico">${item.category === 'image' ? '🖼' : '🎥'}</div>`;
+    thumb = `<div class="bigico">${item.category === 'image' ? '🖼' : '🎥'}</div>`;
   } else {
-    thumbInner = `<div class="textprev">${esc(item.content || '')}</div>`;
+    thumb = `<div class="textprev">${esc(item.content || '')}</div>`;
   }
 
   const tagsHTML = (item.tags || []).map(t =>
     `<span class="ctag" data-tag="${esc(t)}">#${esc(t)}</span>`
   ).join('');
 
-  const date = new Date(item.dateAdded).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const date = new Date(item.dateAdded).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+  const isText = item.category === 'script' || item.category === 'text';
 
   el.innerHTML = `
-    <div class="card-thumb" id="thumb-${item.id}">
-      ${thumbInner}
-      <span class="badge badge-${item.category}">${catLabel}</span>
+    <div class="card-thumb">
+      ${thumb}
+      <span class="badge badge-${item.category}">${label}</span>
     </div>
     <div class="card-body">
       <div class="card-title">${esc(item.title)}</div>
-      ${item.description ? `<div class="card-desc">${esc(item.description)}</div>` : '<div class="card-desc" style="flex:1"></div>'}
+      ${item.description ? `<div class="card-desc">${esc(item.description)}</div>` : '<div style="flex:1"></div>'}
       ${tagsHTML ? `<div class="card-tags">${tagsHTML}</div>` : ''}
       <div class="card-meta">Added ${date}</div>
       <div class="card-actions">
-        ${isText ? `<button class="btn-icon" title="Copy to clipboard" data-copy="${item.id}">📋</button>` : ''}
-        ${isImg && item.content ? `<button class="btn-icon" title="View full size" data-lb="${item.id}">🔍</button>` : ''}
-        <button class="btn-icon" title="Edit" data-edit="${item.id}">✏️</button>
-        <button class="btn-icon" title="Delete" data-del="${item.id}" data-delname="${esc(item.title)}">🗑️</button>
+        ${isText ? `<button class="btn-icon" title="Copy to clipboard" data-copy>📋</button>` : ''}
+        ${isImg && item.content ? `<button class="btn-icon" title="View full size" data-lb>🔍</button>` : ''}
+        <button class="btn-icon" title="Edit" data-edit>✏️</button>
+        <button class="btn-icon" title="Delete" data-del>🗑️</button>
       </div>
     </div>`;
 
-  // Events — attach properly to avoid inline-onclick issues with base64
-  if (isImg && item.content) {
-    el.querySelector('.card-thumb').addEventListener('click', () => openLB(item.id));
-  }
-  el.querySelectorAll('.ctag').forEach(chip =>
-    chip.addEventListener('click', () => setTag(chip.dataset.tag))
-  );
-  const copyBtn = el.querySelector('[data-copy]');
-  if (copyBtn) copyBtn.addEventListener('click', () => doCopy(item.id));
-  const lbBtn = el.querySelector('[data-lb]');
-  if (lbBtn) lbBtn.addEventListener('click', e => { e.stopPropagation(); openLB(item.id); });
+  if (isImg && item.content) el.querySelector('.card-thumb').addEventListener('click', () => openLB(item));
+  el.querySelectorAll('.ctag').forEach(c => c.addEventListener('click', () => setTag(c.dataset.tag)));
+  el.querySelector('[data-copy]')?.addEventListener('click', () => doCopy(item));
+  el.querySelector('[data-lb]')?.addEventListener('click', e => { e.stopPropagation(); openLB(item); });
   el.querySelector('[data-edit]').addEventListener('click', () => openEdit(item.id));
   el.querySelector('[data-del]').addEventListener('click', () => openDel(item.id, item.title));
 
@@ -674,39 +600,36 @@ function makeCard(item) {
 }
 
 function esc(s) {
-  if (!s) return '';
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 /* ════════════════════════════════════════
    CATEGORIES & TAGS
 ════════════════════════════════════════ */
 function setCat(cat, btn) {
-  S.cat = cat;
-  S.tag = null;
+  S.cat = cat; S.tag = null;
   document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('on'));
   btn.classList.add('on');
-  rebuildTagChips();
-  render();
+  rebuildTagChips(); render();
 }
 
 function setTag(tag) {
   S.tag = S.tag === tag ? null : tag;
-  rebuildTagChips();
-  render();
+  rebuildTagChips(); render();
 }
 
-function rebuildTags() {
-  buildTagList();
-  rebuildTagChips();
+function buildTagList() {
+  const t = new Set();
+  S.items.forEach(i => (i.tags || []).forEach(x => t.add(x)));
+  S.allTags = [...t].sort();
 }
 
 function rebuildTagChips() {
   buildTagList();
-  const bar = id('tagbar');
+  const bar   = id('tagbar');
   const chips = id('tagchips');
   chips.innerHTML = '';
-  if (S.allTags.length === 0) { bar.style.display = 'none'; return; }
+  if (!S.allTags.length) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
   S.allTags.forEach(tag => {
     const btn = document.createElement('button');
@@ -732,7 +655,8 @@ function openAdd() {
   id('edesc').value = '';
   id('mprev').style.display = 'none';
   id('mprev').innerHTML = '';
-  renderPills();
+  id('tagpills').innerHTML = '';
+  id('tagfield').value = '';
   onCatChange();
   id('editmodal').classList.add('on');
   setTimeout(() => id('etitle').focus(), 80);
@@ -753,13 +677,8 @@ function openEdit(itemId) {
   id('mprev').innerHTML = '';
   onCatChange();
   if (item.category === 'image' || item.category === 'video') {
-    if (item.content && item.content.startsWith('data:')) {
-      fileData = item.content;
-      showPrev(item.content, item.category);
-    } else if (item.content) {
-      id('eurl').value = item.content;
-      showPrev(item.content, item.category);
-    }
+    if (item.content?.startsWith('data:')) { fileData = item.content; showPrev(item.content, item.category); }
+    else if (item.content) { id('eurl').value = item.content; showPrev(item.content, item.category); }
   } else {
     id('econtent').value = item.content || '';
   }
@@ -776,7 +695,7 @@ function onCatChange() {
   const cat = id('ecat').value;
   const isMedia = cat === 'image' || cat === 'video';
   id('mediasec').style.display = isMedia ? 'block' : 'none';
-  id('textsec').style.display = isMedia ? 'none' : 'block';
+  id('textsec').style.display  = isMedia ? 'none'  : 'block';
   id('filein').accept = cat === 'image' ? 'image/*' : cat === 'video' ? 'video/*' : '*/*';
 }
 
@@ -785,12 +704,12 @@ function onFileUp(e) {
   const file = e.target.files[0];
   if (!file) return;
   const cat = id('ecat').value;
+  // Warn if video is large
+  if (file.size > 200 * 1024 * 1024) {
+    toast('File is very large (>200MB). It may take a moment to save.', 'warn');
+  }
   const reader = new FileReader();
-  reader.onload = ev => {
-    fileData = ev.target.result;
-    id('eurl').value = '';
-    showPrev(fileData, cat);
-  };
+  reader.onload = ev => { fileData = ev.target.result; id('eurl').value = ''; showPrev(fileData, cat); };
   reader.readAsDataURL(file);
 }
 
@@ -824,51 +743,37 @@ dz.addEventListener('drop', e => {
   reader.readAsDataURL(file);
 });
 
-/* ── Tags pills ── */
+/* ── Tag pills ── */
 function renderPills() {
-  const container = id('tagpills');
-  container.innerHTML = '';
+  const c = id('tagpills');
+  c.innerHTML = '';
   modalTags.forEach(tag => {
     const pill = document.createElement('span');
     pill.className = 'tpill';
     pill.innerHTML = `${esc(tag)}<button type="button" onclick="removeTag('${esc(tag)}')">×</button>`;
-    container.appendChild(pill);
+    c.appendChild(pill);
   });
 }
 
 function onTagKey(e) {
-  if (e.key === 'Enter' || e.key === ',') {
-    e.preventDefault();
-    pushTag(e.target.value);
-  } else if (e.key === 'Backspace' && !e.target.value && modalTags.length) {
-    modalTags.pop();
-    renderPills();
-  }
+  if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); pushTag(e.target.value); }
+  else if (e.key === 'Backspace' && !e.target.value && modalTags.length) { modalTags.pop(); renderPills(); }
 }
-
-function onTagIn(e) {
-  if (e.target.value.endsWith(',')) pushTag(e.target.value.slice(0, -1));
-}
-
+function onTagIn(e) { if (e.target.value.endsWith(',')) pushTag(e.target.value.slice(0,-1)); }
 function pushTag(raw) {
-  const tag = raw.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-_]/g, '');
+  const tag = raw.trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-_]/g,'');
   if (tag && !modalTags.includes(tag)) { modalTags.push(tag); renderPills(); }
   id('tagfield').value = '';
 }
-
-function removeTag(tag) {
-  modalTags = modalTags.filter(t => t !== tag);
-  renderPills();
-}
+function removeTag(tag) { modalTags = modalTags.filter(t => t !== tag); renderPills(); }
 
 /* ── Save ── */
-function saveItem() {
-  const cat = id('ecat').value;
+async function saveItem() {
+  const cat   = id('ecat').value;
   const title = id('etitle').value.trim();
-  const desc = id('edesc').value.trim();
+  const desc  = id('edesc').value.trim();
   if (!title) return toast('Please enter a title.', 'error');
 
-  // flush pending tag input
   const tf = id('tagfield').value.trim();
   if (tf) pushTag(tf);
 
@@ -881,17 +786,32 @@ function saveItem() {
     if (!content) return toast('Please enter some content.', 'error');
   }
 
-  const now = new Date().toISOString();
-  if (editId) {
-    const idx = S.items.findIndex(i => i.id === editId);
-    if (idx >= 0) S.items[idx] = { ...S.items[idx], title, category: cat, content, description: desc, tags: [...modalTags], dateModified: now };
-    toast('Content updated!', 'success');
-  } else {
-    S.items.unshift({ id: uid(), title, category: cat, content, description: desc, tags: [...modalTags], dateAdded: now, dateModified: now });
-    toast('Content saved!', 'success');
-  }
+  const savebtn = id('savebtn');
+  savebtn.textContent = 'Saving…';
+  savebtn.disabled = true;
 
-  saveData(); rebuildTags(); render(); closeEdit();
+  try {
+    const now = new Date().toISOString();
+    if (editId) {
+      const idx = S.items.findIndex(i => i.id === editId);
+      if (idx >= 0) {
+        S.items[idx] = { ...S.items[idx], title, category: cat, content, description: desc, tags: [...modalTags], dateModified: now };
+        await dbPut(S.items[idx]);
+      }
+      toast('Content updated!', 'success');
+    } else {
+      const item = { id: uid(), title, category: cat, content, description: desc, tags: [...modalTags], dateAdded: now, dateModified: now };
+      S.items.unshift(item);
+      await dbPut(item);
+      toast('Content saved!', 'success');
+    }
+    buildTagList(); rebuildTagChips(); render(); updateStorage(); closeEdit();
+  } catch(e) {
+    toast('Save failed: ' + e.message, 'error');
+  } finally {
+    savebtn.textContent = 'Save Content';
+    savebtn.disabled = false;
+  }
 }
 
 /* ════════════════════════════════════════
@@ -903,40 +823,44 @@ function openDel(itemId, title) {
   id('delmodal').classList.add('on');
 }
 function closeDel() { delId = null; id('delmodal').classList.remove('on'); }
-function confirmDel() {
+async function confirmDel() {
   if (!delId) return;
   S.items = S.items.filter(i => i.id !== delId);
-  saveData(); rebuildTags(); render(); closeDel();
+  await dbDelete(delId);
+  buildTagList(); rebuildTagChips(); render(); updateStorage(); closeDel();
   toast('Item deleted.', 'info');
 }
 
+function confirmClearAll() { closeDD(); id('clearmodal').classList.add('on'); }
+async function doClearAll() {
+  await dbClear();
+  S.items = [];
+  buildTagList(); rebuildTagChips(); render(); updateStorage();
+  id('clearmodal').classList.remove('on');
+  toast('All data cleared.', 'info');
+}
+
 /* ════════════════════════════════════════
-   COPY TO CLIPBOARD
+   COPY
 ════════════════════════════════════════ */
-function doCopy(itemId) {
-  const item = S.items.find(i => i.id === itemId);
-  if (!item) return;
+function doCopy(item) {
+  const text = item.content || '';
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(item.content || '').then(() => toast('Copied to clipboard!', 'success')).catch(fallbackCopy.bind(null, item.content));
-  } else fallbackCopy(item.content);
+    navigator.clipboard.writeText(text).then(() => toast('Copied!', 'success')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
 }
 function fallbackCopy(text) {
-  const ta = document.createElement('textarea');
-  ta.value = text || '';
-  Object.assign(ta.style, { position: 'fixed', opacity: 0 });
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand('copy'); toast('Copied to clipboard!', 'success'); }
-  catch { toast('Copy failed — select manually.', 'error'); }
+  const ta = Object.assign(document.createElement('textarea'), { value: text });
+  Object.assign(ta.style, { position:'fixed', opacity:0 });
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Copied!', 'success'); } catch { toast('Copy failed.', 'error'); }
   document.body.removeChild(ta);
 }
 
 /* ════════════════════════════════════════
    LIGHTBOX
 ════════════════════════════════════════ */
-function openLB(itemId) {
-  const item = S.items.find(i => i.id === itemId);
-  if (!item || !item.content) return;
+function openLB(item) {
   id('lbcontent').innerHTML = `<img src="${esc(item.content)}" alt="${esc(item.title)}">`;
   id('lb').classList.add('on');
 }
@@ -947,28 +871,38 @@ function closeLB() { id('lb').classList.remove('on'); id('lbcontent').innerHTML 
 ════════════════════════════════════════ */
 function doExport() {
   closeDD();
-  const blob = new Blob([JSON.stringify({ version: 1, exportDate: new Date().toISOString(), items: S.items }, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `content-vault-${new Date().toISOString().slice(0,10)}.json`;
-  a.click(); URL.revokeObjectURL(url);
+  const blob = new Blob(
+    [JSON.stringify({ version: 2, exportDate: new Date().toISOString(), items: S.items }, null, 2)],
+    { type: 'application/json' }
+  );
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: `content-vault-${new Date().toISOString().slice(0,10)}.json`
+  });
+  a.click(); URL.revokeObjectURL(a.href);
   toast('Backup exported!', 'success');
 }
 
 function trigImport() { closeDD(); id('importfile').click(); }
 
-function doImport(e) {
+async function doImport(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data.items)) return toast('Invalid backup file.', 'error');
       const existing = new Set(S.items.map(i => i.id));
       let added = 0;
-      data.items.forEach(item => { if (!existing.has(item.id)) { S.items.push(item); added++; } });
-      saveData(); rebuildTags(); render();
+      for (const item of data.items) {
+        if (!existing.has(item.id)) {
+          S.items.push(item);
+          await dbPut(item);
+          added++;
+        }
+      }
+      buildTagList(); rebuildTagChips(); render(); updateStorage();
       toast(`Imported ${added} new item${added !== 1 ? 's' : ''}.`, 'success');
     } catch { toast('Failed to read file — invalid JSON.', 'error'); }
   };
@@ -977,54 +911,29 @@ function doImport(e) {
 }
 
 /* ════════════════════════════════════════
-   CHANGE PASSWORD
-════════════════════════════════════════ */
-function openChPass() {
-  closeDD();
-  id('cp0').value = ''; id('cp1').value = ''; id('cp2').value = '';
-  hideErr(id('cpe'));
-  id('chpassmodal').classList.add('on');
-}
-function closeChPass() { id('chpassmodal').classList.remove('on'); }
-async function doChPass() {
-  const cur = id('cp0').value, np = id('cp1').value, nc = id('cp2').value;
-  const e = id('cpe');
-  hideErr(e);
-  if (!cur || !np || !nc) return showErr(e, 'All fields are required.');
-  if (np.length < 4) return showErr(e, 'New password must be at least 4 characters.');
-  if (np !== nc) return showErr(e, 'New passwords do not match.');
-  if (await sha256(cur) !== ls(HKEY)) return showErr(e, 'Current password is incorrect.');
-  lset(HKEY, await sha256(np));
-  closeChPass();
-  toast('Password updated!', 'success');
-}
-
-/* ════════════════════════════════════════
    DROPDOWN
 ════════════════════════════════════════ */
 function toggleDD() { id('ddmenu').classList.toggle('on'); }
-function closeDD() { id('ddmenu').classList.remove('on'); }
+function closeDD()  { id('ddmenu').classList.remove('on'); }
 document.addEventListener('click', e => {
   if (!id('menubtn').contains(e.target) && !id('ddmenu').contains(e.target)) closeDD();
 });
 
 /* ════════════════════════════════════════
-   KEYBOARD SHORTCUTS
+   KEYBOARD
 ════════════════════════════════════════ */
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    closeLB(); closeEdit(); closeDel(); closeChPass(); closeDD();
-  }
+  if (e.key === 'Escape') { closeLB(); closeEdit(); closeDel(); closeDD(); id('clearmodal').classList.remove('on'); }
 });
 
 /* ════════════════════════════════════════
    TOAST
 ════════════════════════════════════════ */
 function toast(msg, type = 'info') {
-  const icons = { success: '✓', error: '✕', info: 'ℹ', warn: '⚠' };
+  const icons = { success:'✓', error:'✕', info:'ℹ', warn:'⚠' };
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
-  el.innerHTML = `<span>${icons[type] || 'ℹ'}</span>${msg}`;
+  el.innerHTML = `<span>${icons[type]||'ℹ'}</span>${msg}`;
   id('toasts').appendChild(el);
   setTimeout(() => { el.style.animation = 'tout .3s ease forwards'; setTimeout(() => el.remove(), 300); }, 3200);
 }
@@ -1032,10 +941,8 @@ function toast(msg, type = 'info') {
 /* ════════════════════════════════════════
    UTILS
 ════════════════════════════════════════ */
-function id(x) { return document.getElementById(x); }
-function ls(k) { return localStorage.getItem(k); }
-function lset(k, v) { localStorage.setItem(k, v); }
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function id(x)  { return document.getElementById(x); }
+function uid()  { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* ── Start ── */
 boot();
